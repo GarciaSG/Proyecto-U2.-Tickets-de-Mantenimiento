@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SistemaReportes_API/SistemaReportes_API.csproj" />
+  <Project Path="SistemaReportes_Client/SistemaReportes_Client.csproj" />
+  <Project Path="SIstemaReportes_Core/SIstemaReportes_Core.csproj" />
+</Solution>
