@@ -33,7 +33,24 @@ namespace SistemaReportes_API.Services
             };
 
                 return await repository.AddAsync(cuenta);
-          
         }
+
+        public async Task<bool> RestabelcerPasswordAsync(int id, RestablecerPasswordDTO dto)
+        {
+            var cuenta = await repository.GetByIdAsync(id);
+
+            if (cuenta is null || cuenta.TipoCuenta != (sbyte)TipoCuenta.Departamento)
+                return false;
+
+            cuenta.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.PasswordTemporal);
+            cuenta.DebeCambiarPassword = 1;
+
+            await repository.UpdateAsync(cuenta);
+            return true;
+            
+        }
+
+
+
     }
 }

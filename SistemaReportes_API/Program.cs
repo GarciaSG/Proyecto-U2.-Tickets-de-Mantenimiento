@@ -37,23 +37,24 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<CuentaRepository>();
 builder.Services.AddScoped<RefreshTokenRepository>();
+builder.Services.AddScoped<LugarRepository>();
 
 builder.Services.AddScoped<AuthService>();
-
-builder.Services.AddScoped<LoginValidator>();
-
 builder.Services.AddScoped<DepartamentoService>();
+builder.Services.AddScoped<LugarService>();
+
+
+builder.Services.AddScoped<CreateLugarValidator>();
+builder.Services.AddScoped<LoginValidator>();
 builder.Services.AddScoped<CreateDepartamentoValidator>();
-
-
-
+builder.Services.AddScoped<RestablecerPasswordValidator>();
+builder.Services.AddScoped<CambiarPasswordValidator>();
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<SistemareportesmantenimientoContext>();
-
     var cuentasIniciales = new[]
     {
         (Nombre: "Planeacion", Tipo: 1, Clave: "Seed:PlaneacionPassword"),

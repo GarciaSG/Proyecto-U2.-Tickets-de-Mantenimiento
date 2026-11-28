@@ -12,11 +12,13 @@ namespace SistemaReportes_API.Controllers
     {
         private readonly AuthService authService;
         private readonly LoginValidator validatior;
+        private readonly CambiarPasswordValidator passwordValidator;
 
-        public AuthController(AuthService authService, LoginValidator validatior)
+        public AuthController(AuthService authService, LoginValidator validatior, CambiarPasswordValidator passwordValidator)
         {
             this.authService = authService;
             this.validatior = validatior;
+            this.passwordValidator = passwordValidator;
         }
 
         [HttpPost]
@@ -45,6 +47,20 @@ namespace SistemaReportes_API.Controllers
                 DebeCambiarPassword = false,
                 Jwt = authService.GenerarJwt(cuenta)
             });
-        }   
+        }
+
+        [HttpPost("cambiar-password")]
+        public async Task<IActionResult> CambiarPassword(CambiarPasswordDTO dto)
+        {
+            var response = passwordValidator.Validate(dto);
+
+            if (!response.IsValid)
+                return BadRequest(response.Errors.Select(x => x.ErrorMessage));
+
+            if (!await authService.CambiarPasswordAsync(dto))
+                return BadRequest(new[] { "No se pudo cambiar la contraseña temporal." });
+
+            return Ok(new { mensaje = "Contraseña actualizada. Ya puedes iniciar sesión." });
+        }
     }
 }

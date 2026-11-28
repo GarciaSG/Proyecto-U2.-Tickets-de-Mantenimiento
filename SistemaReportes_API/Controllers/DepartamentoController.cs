@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SistemaReportes_API.Repositories;
 using SistemaReportes_API.Services;
 using SIstemaReportes_Core.Common.Enumms;
 using SIstemaReportes_Core.DTOs;
@@ -15,11 +16,13 @@ namespace SistemaReportes_API.Controllers
     {
         private readonly DepartamentoService service;
         private readonly CreateDepartamentoValidator validator;
+        private readonly RestablecerPasswordValidator restablecerValidator;
 
-        public DepartamentoController(DepartamentoService service, CreateDepartamentoValidator validator)
+        public DepartamentoController(DepartamentoService service, CreateDepartamentoValidator validator, RestablecerPasswordValidator restablecerValidator)
         {
             this.service = service;
             this.validator = validator;
+            this.restablecerValidator = restablecerValidator;
         }
 
         [HttpPost]
@@ -40,5 +43,21 @@ namespace SistemaReportes_API.Controllers
                 cuenta.Identificador
             });
         }
+
+        [HttpPut("{id:int}/password")]
+        public async Task<IActionResult> RestablecerPassword(int id, RestablecerPasswordDTO dto)
+        {
+            var response = restablecerValidator.Validate(dto);
+
+            if (!response.IsValid)
+                return BadRequest(response.Errors.Select(x => x.ErrorMessage));
+            var actualizado = await service.RestabelcerPasswordAsync(id, dto);
+
+            if (!actualizado)
+                return NotFound(new[] { "no se encontro el departamento." });
+
+            return Ok(new { mensaje = "Contraseña temporal actualizada." });
+        }
+       
     }
 }

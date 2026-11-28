@@ -67,5 +67,22 @@ namespace SistemaReportes_API.Services
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+
+        public async Task<bool> CambiarPasswordAsync(CambiarPasswordDTO dto)
+        {
+            var cuenta = await ValidarCredencialesAsyc(new LoginDTO
+            {
+                User = dto.User,
+                Password = dto.PasswordTemporal
+            });
+
+            if (cuenta is null || cuenta.DebeCambiarPassword != 1)
+                return false;
+
+            var hashNuevo = BCrypt.Net.BCrypt.HashPassword(dto.PasswordNueva);
+
+            return await cuentaRepository.CambiarPasswordTemporalAsync(
+                cuenta.Id, cuenta.PasswordHash, hashNuevo);
+        }
     }
 }
