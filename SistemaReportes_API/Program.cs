@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SistemaReportes_API.Data;
+using SistemaReportes_API.Repositories;
+using SistemaReportes_API.Services;
+using SIstemaReportes_Core.Validators;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,13 +35,51 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddScoped<CuentaRepository>();
+builder.Services.AddScoped<RefreshTokenRepository>();
+
+builder.Services.AddScoped<AuthService>();
+
+builder.Services.AddScoped<LoginValidator>();
+
+builder.Services.AddScoped<DepartamentoService>();
+builder.Services.AddScoped<CreateDepartamentoValidator>();
+
+
+
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<SistemareportesmantenimientoContext>();
-    context.Database.EnsureCreated();
+
+    var cuentasIniciales = new[]
+    {
+        (Nombre: "Planeacion", Tipo: 1, Clave: "Seed:PlaneacionPassword"),
+        (Nombre: "Mantenimiento", Tipo: 2, Clave: "Seed:MantenimientoPassword")
+    };
+    foreach (var cuenta in cuentasIniciales)
+    {
+        if (await context.Cuenta.AnyAsync(c => c.TipoCuenta == cuenta.Tipo))
+            continue;
+
+        var password = app.Configuration[cuenta.Clave];
+
+        if (string.IsNullOrWhiteSpace(password))
+            throw new InvalidOperationException($"Falta configurar {cuenta.Clave}.");
+
+        var hash = BCrypt.Net.BCrypt.HashPassword(password);
+
+        await context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO `cuenta`
+                (`Identificador`, `PasswordHash`, `TipoCuenta`, `Activo`, `DebeCambiarPassword`)
+            VALUES
+                ({cuenta.Nombre}, {hash}, {cuenta.Tipo}, 1, 0)
+            """);
+    }
 }
+
 
 app.UseAuthentication();
 app.UseAuthorization();
