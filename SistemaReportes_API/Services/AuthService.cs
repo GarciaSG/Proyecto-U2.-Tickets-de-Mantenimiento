@@ -7,6 +7,7 @@ using SIstemaReportes_Core.DTOs;
 using SIstemaReportes_Core.Validators;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace SistemaReportes_API.Services
@@ -16,12 +17,14 @@ namespace SistemaReportes_API.Services
         private readonly CuentaRepository cuentaRepository;
         private readonly LoginValidator validatior;
         private readonly IConfiguration configuration;
+        private readonly RefreshTokenRepository refreshTokenRepository;
 
-        public AuthService(CuentaRepository cuentaRepository, LoginValidator validatior, IConfiguration configuration)
+        public AuthService(CuentaRepository cuentaRepository, LoginValidator validatior, IConfiguration configuration, RefreshTokenRepository refreshTokenRepository)
         {
             this.cuentaRepository = cuentaRepository;
             this.validatior = validatior;
             this.configuration = configuration;
+            this.refreshTokenRepository = refreshTokenRepository;
         }
 
         public async Task<Cuenta?> ValidarCredencialesAsyc(LoginDTO dto)
@@ -83,6 +86,50 @@ namespace SistemaReportes_API.Services
 
             return await cuentaRepository.CambiarPasswordTemporalAsync(
                 cuenta.Id, cuenta.PasswordHash, hashNuevo);
+        }
+
+        public async Task<string> GenerarRefreshTokenAsync(int idCuenta)
+        {
+            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            var ahora = DateTime.UtcNow;
+
+            await refreshTokenRepository.AddAsync(new Refreshtoken
+            {
+                IdCuenta = idCuenta,
+                TokenHash = CalcularHashRefreshToken(token),
+                FechaCreacion = ahora,
+                FechaExpiracion = ahora.AddDays(7),
+                Revocado = 0
+            });
+
+            return token;
+        }
+
+        private static string CalcularHashRefreshToken(string token)
+        {
+            var hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+            return Convert.ToHexString(hash.AsSpan(0, 18));
+        }
+
+        public async Task<LoginResponseDTO?> RenovarAsync(string refreshToken)
+        {
+            var hash = CalcularHashRefreshToken(refreshToken);
+            var token = refreshTokenRepository.GetByToken(hash);
+
+            if (token is null || token.Revocado != 0 || token.FechaExpiracion <= DateTime.UtcNow)
+                return null;
+
+            var cuenta = await cuentaRepository.GetByIdAsync(token.IdCuenta);
+
+            if (cuenta is null || cuenta.Activo != 1 ||cuenta.DebeCambiarPassword != 0)
+                return null;
+
+            return new LoginResponseDTO
+            {
+                DebeCambiarPassword = false,
+                Jwt = GenerarJwt(cuenta),
+                RefreshToken = refreshToken
+            };
         }
     }
 }

@@ -58,6 +58,34 @@ namespace SistemaReportes_API.Controllers
 
             return Ok(new { mensaje = "Contraseña temporal actualizada." });
         }
-       
+
+        [HttpPut("{id:int}/activo/{activo}")]
+        public async Task<IActionResult> CambiarActivo(int id, bool activo)
+        {
+            var resultado = await service.CambiarActivoAsync(id, activo);
+
+            if (resultado.Cuenta is null)
+                return BadRequest(new[] { resultado.Error });
+
+            return Ok(new
+            {
+                resultado.Cuenta.Id,
+                resultado.Cuenta.Identificador,
+                Activo = resultado.Cuenta.Activo == 1
+            });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Listar()
+        {
+            var departamentos = await service.ListarAsync();
+
+            return Ok(departamentos.Select(cuenta => new
+            {
+                cuenta.Id,
+                cuenta.Identificador,
+                Activo = cuenta.Activo == 1
+            }));
+        }
     }
 }

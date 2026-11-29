@@ -10,7 +10,7 @@ namespace SistemaReportes_API.Controllers
 {
     [Route("api/lugares")]
     [ApiController]
-    [Authorize(Roles = nameof(TipoCuenta.Planeacion))]
+    [Authorize]
     public class LugarController : ControllerBase
     {
         private readonly LugarService service;
@@ -23,6 +23,7 @@ namespace SistemaReportes_API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = nameof(TipoCuenta.Planeacion))]
         public async Task<IActionResult> Create(CreateLugarDTO dto)
         {
             var resultado = validator.Validate(dto);
@@ -39,6 +40,7 @@ namespace SistemaReportes_API.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Roles = nameof(TipoCuenta.Planeacion))]
         public async Task<IActionResult> Update(int id, CreateLugarDTO dto)
         {
             var validacion = validator.Validate(dto);
@@ -55,6 +57,7 @@ namespace SistemaReportes_API.Controllers
         }
 
         [HttpPut("{id:int}/activo/{activo}")]
+        [Authorize(Roles = nameof(TipoCuenta.Planeacion))]
         public async Task<IActionResult> CambiarActivo(int id, bool activo)
         {
             var lugar = await service.CambiarActivoAsync(id, activo);
@@ -68,6 +71,21 @@ namespace SistemaReportes_API.Controllers
                 lugar.Nombre,
                 Activo = lugar.Activo == 1
             });
+        }
+
+        [HttpGet]
+        [Authorize(Roles = nameof(TipoCuenta.Planeacion) + "," + nameof(TipoCuenta.Departamento))]
+        public async Task<IActionResult> Listar()
+        {
+            var incluirInactivos = User.IsInRole(nameof(TipoCuenta.Planeacion));
+            var lugares = await service.ListarAsync(incluirInactivos);
+
+            return Ok(lugares.Select(lugar => new
+            {
+                lugar.Id,
+                lugar.Nombre,
+                Activo = lugar.Activo == 1
+            }));
         }
     }
 }

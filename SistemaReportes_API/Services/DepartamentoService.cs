@@ -9,10 +9,12 @@ namespace SistemaReportes_API.Services
     public class DepartamentoService
     {
         private readonly CuentaRepository repository;
+        private readonly ReporteRepository reporteRepository;
 
-        public DepartamentoService(CuentaRepository repository)
+        public DepartamentoService(CuentaRepository repository, ReporteRepository reporteRepository)
         {
             this.repository = repository;
+            this.reporteRepository = reporteRepository;
         }
 
         public async Task<Cuenta?> CreateAsync(CreateDepartamentoDTO dto)
@@ -45,12 +47,38 @@ namespace SistemaReportes_API.Services
             cuenta.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.PasswordTemporal);
             cuenta.DebeCambiarPassword = 1;
 
-            await repository.UpdateAsync(cuenta);
+            await repository.GuardarRestablecimientoAsync(cuenta);
             return true;
             
         }
 
+        public async Task<(Cuenta? Cuenta, string? Error)> CambiarActivoAsync(int id, bool activo)
+        {
+            var cuenta = await repository.GetByIdAsync(id);
 
+            if (cuenta is null || cuenta.TipoCuenta != (sbyte)TipoCuenta.Departamento)
+                return (null, "No se encontró el departamento.");
 
+            if (!activo)
+            {
+                var abiertos = await reporteRepository.ContarAbiertosPorCuentaAsync(id);
+
+                if (abiertos > 0)
+                {
+                    return (null,
+                        $"El departamento tiene {abiertos} reporte(s) sin cerrar. Ciérralos antes de desactivarlo.");
+                }
+            }
+
+            cuenta.Activo = activo ? (byte)1 : (byte)0;
+            await repository.UpdateAsync(cuenta);
+
+            return (cuenta, null);
+        }
+
+        public Task<List<Cuenta>> ListarAsync()
+        {
+            return repository.ListarDepartamentosAsync();
+        }
     }
 }

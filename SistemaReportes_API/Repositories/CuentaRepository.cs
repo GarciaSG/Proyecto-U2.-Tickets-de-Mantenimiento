@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SistemaReportes_API.Data;
 using SistemaReportes_API.Models;
+using SIstemaReportes_Core.Common.Enumms;
 
 namespace SistemaReportes_API.Repositories
 {
@@ -27,6 +28,26 @@ namespace SistemaReportes_API.Repositories
                             .SetProperty(c => c.DebeCambiarPassword, (byte)0));
 
             return filas == 1;
+        }
+
+        public async Task GuardarRestablecimientoAsync(Cuenta cuenta)
+        {
+            var tokens = await context.Refreshtoken
+                .Where(t => t.IdCuenta == cuenta.Id && t.Revocado == 0)
+                .ToListAsync();
+
+            foreach (var token in tokens)
+                token.Revocado = 1;
+
+            await context.SaveChangesAsync();
+        }
+
+        public Task<List<Cuenta>> ListarDepartamentosAsync()
+        {
+            return context.Cuenta
+                .Where(cuenta => cuenta.TipoCuenta == (sbyte)TipoCuenta.Departamento)
+                .OrderBy(cuenta => cuenta.Identificador)
+                .ToListAsync();
         }
     }
 }

@@ -45,7 +45,8 @@ namespace SistemaReportes_API.Controllers
             return Ok(new LoginResponseDTO
             {
                 DebeCambiarPassword = false,
-                Jwt = authService.GenerarJwt(cuenta)
+                Jwt = authService.GenerarJwt(cuenta),
+                RefreshToken = await authService.GenerarRefreshTokenAsync(cuenta.Id)
             });
         }
 
@@ -61,6 +62,20 @@ namespace SistemaReportes_API.Controllers
                 return BadRequest(new[] { "No se pudo cambiar la contraseña temporal." });
 
             return Ok(new { mensaje = "Contraseña actualizada. Ya puedes iniciar sesión." });
+        }
+
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Renovar(RefreshTokenDTO dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.RefreshToken))
+                return BadRequest(new[] { "Envía el refresh token." });
+
+            var resultado = await authService.RenovarAsync(dto.RefreshToken);
+
+            if (resultado is null)
+                return Unauthorized(new[] { "La sesión venció o el token no es válido." });
+
+            return Ok(resultado);
         }
     }
 }

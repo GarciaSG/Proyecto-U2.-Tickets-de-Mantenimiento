@@ -58,5 +58,10 @@ namespace SistemaReportes_API.Services
 
             return lugar;
         }
+
+        public Task<List<Lugar>> ListarAsync(bool incluirInactivos)
+        {
+            return repository.ListarAsync(incluirInactivos);
+        }
     }
 }

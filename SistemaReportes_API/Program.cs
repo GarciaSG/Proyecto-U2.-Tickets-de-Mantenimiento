@@ -38,10 +38,14 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<CuentaRepository>();
 builder.Services.AddScoped<RefreshTokenRepository>();
 builder.Services.AddScoped<LugarRepository>();
+builder.Services.AddScoped<TipoProblemaRepository>();
+builder.Services.AddScoped<ReporteRepository>();
 
+builder.Services.AddScoped<ReporteService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<DepartamentoService>();
 builder.Services.AddScoped<LugarService>();
+builder.Services.AddScoped<TipoProblemaService>();
 
 
 builder.Services.AddScoped<CreateLugarValidator>();
@@ -49,6 +53,10 @@ builder.Services.AddScoped<LoginValidator>();
 builder.Services.AddScoped<CreateDepartamentoValidator>();
 builder.Services.AddScoped<RestablecerPasswordValidator>();
 builder.Services.AddScoped<CambiarPasswordValidator>();
+builder.Services.AddScoped<CreateTipoProblemaValidator>();
+builder.Services.AddScoped<CreateReporteValidator>();
+builder.Services.AddScoped<CreateComentarioValidator>();
+
 
 var app = builder.Build();
 
