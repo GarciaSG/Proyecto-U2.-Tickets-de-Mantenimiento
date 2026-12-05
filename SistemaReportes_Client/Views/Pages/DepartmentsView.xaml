@@ -1,0 +1,51 @@
+<UserControl x:Class="SistemaReportes_Client.Views.Pages.DepartmentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:SistemaReportes_Client.Helpers">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.9*"/></Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+            <DockPanel Margin="0,0,0,12"><TextBlock Style="{StaticResource PageTitle}" Text="Departamentos" /><Button Content="Actualizar" Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" /></DockPanel>
+            <DataGrid ItemsSource="{Binding Departments}" SelectedItem="{Binding SelectedDepartment}" MinHeight="360">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60" />
+                    <DataGridTextColumn Header="Departamento" Binding="{Binding Identificador}" Width="*" />
+                    <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo}" Width="80" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <Button Content="Activar / desactivar seleccionado" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleActiveCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+        </StackPanel>
+        <StackPanel Grid.Column="1">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Crear departamento" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="IDENTIFICADOR" />
+                    <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="CONTRASEÑA INICIAL" />
+                    <PasswordBox helpers:PasswordBoxBinder.BoundPassword="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="CONFIRMAR CONTRASEÑA" />
+                    <PasswordBox helpers:PasswordBoxBinder.BoundPassword="{Binding ConfirmNewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="Crear departamento" Style="{StaticResource PrimaryButton}" Command="{Binding CreateCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Restablecer contraseña" />
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="Cuenta seleccionada: " Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding SelectedDepartment.Identificador}" Foreground="{StaticResource MutedBrush}"/></StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="CONTRASEÑA TEMPORAL" />
+                    <PasswordBox helpers:PasswordBoxBinder.BoundPassword="{Binding ResetPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="CONFIRMAR CONTRASEÑA" />
+                    <PasswordBox helpers:PasswordBoxBinder.BoundPassword="{Binding ConfirmResetPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="Restablecer contraseña" Style="{StaticResource SecondaryButton}" Command="{Binding ResetPasswordCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        <Border Grid.ColumnSpan="2" VerticalAlignment="Bottom" Background="White" Padding="10" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0">
+            <StackPanel>
+                <ProgressBar Height="3" Margin="0,0,0,6" IsIndeterminate="True" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" />
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource SuccessBrush}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,28 @@
+<UserControl x:Class="SistemaReportes_Client.Views.Pages.MonthlySummaryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Style="{StaticResource PageTitle}" Text="Resumen mensual por tipo" />
+        <TextBlock Foreground="{StaticResource MutedBrush}" Text="Consulta únicamente cantidades agrupadas. No se muestra el contenido de los reportes." Margin="0,0,0,18" />
+        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel><TextBlock Style="{StaticResource FieldLabel}" Text="MES"/><ComboBox Width="170" ItemsSource="{Binding Months}" SelectedValue="{Binding Month}" SelectedValuePath="Value" DisplayMemberPath="Name" /></StackPanel>
+                <StackPanel Margin="14,0,0,0"><TextBlock Style="{StaticResource FieldLabel}" Text="AÑO"/><TextBox Width="100" Text="{Binding Year, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                <Button Content="Consultar" Style="{StaticResource PrimaryButton}" Command="{Binding LoadCommand}" VerticalAlignment="Bottom" Margin="14,0,0,4" />
+                <Border Background="{StaticResource BrandLightBrush}" CornerRadius="8" Padding="14,8" Margin="14,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                    <StackPanel><TextBlock Text="TOTAL DE REPORTES" FontSize="10" Foreground="{StaticResource BrandDarkBrush}"/><TextBlock Text="{Binding TotalReports}" FontSize="23" FontWeight="Bold" Foreground="{StaticResource BrandDarkBrush}"/></StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+        <DataGrid ItemsSource="{Binding Results}" MinHeight="300">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID tipo" Binding="{Binding IdTipoProblema}" Width="100" />
+                <DataGridTextColumn Header="Tipo de problema" Binding="{Binding TipoProblema}" Width="*" />
+                <DataGridTextColumn Header="Cantidad" Binding="{Binding Total}" Width="150" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <ProgressBar Height="4" Margin="0,10,0,0" IsIndeterminate="True" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+        <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" Margin="0,10,0,0" />
+        <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource SuccessBrush}" Margin="0,6,0,0" />
+    </StackPanel>
+</UserControl>

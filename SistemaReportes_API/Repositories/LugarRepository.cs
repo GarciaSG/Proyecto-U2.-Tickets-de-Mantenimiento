@@ -6,7 +6,7 @@ namespace SistemaReportes_API.Repositories
 {
     public class LugarRepository : GenericRepository<Lugar>
     {
-        public LugarRepository(SistemareportesmantenimientoContext context): base(context)
+        public LugarRepository(Data.SistemareportesmantenimientoContext context): base(context)
         {
         }
 

@@ -6,7 +6,7 @@ namespace SistemaReportes_API.Repositories
 {
     public class TipoProblemaRepository : GenericRepository<Tipoproblema>
     {
-        public TipoProblemaRepository(SistemareportesmantenimientoContext context): base(context)
+        public TipoProblemaRepository(Data.SistemareportesmantenimientoContext context): base(context)
         {
             
         }

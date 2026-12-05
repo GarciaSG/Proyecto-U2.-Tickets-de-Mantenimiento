@@ -1,0 +1,35 @@
+<UserControl x:Class="SistemaReportes_Client.Views.Pages.NewReportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Registrar reporte de mantenimiento" />
+            <TextBlock Foreground="{StaticResource MutedBrush}" Text="Describe el problema y selecciona los catálogos y la urgencia." Margin="0,0,0,18" />
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12" Padding="14">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="DEPARTAMENTO QUE REPORTA" />
+                    <TextBlock Text="{Binding DepartmentName, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="El departamento se toma de la sesión autenticada y no puede modificarse." FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="DESCRIPCIÓN DEL PROBLEMA" />
+                    <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Height="120" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" MaxLength="500" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="TIPO DE PROBLEMA" />
+                    <ComboBox ItemsSource="{Binding ProblemTypes}" SelectedItem="{Binding SelectedProblemType}" DisplayMemberPath="Nombre" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="LUGAR" />
+                    <ComboBox ItemsSource="{Binding Places}" SelectedItem="{Binding SelectedPlace}" DisplayMemberPath="Nombre" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="URGENCIA" />
+                    <ComboBox ItemsSource="{Binding Urgencies}" SelectedItem="{Binding SelectedUrgency}" DisplayMemberPath="Name" />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" Margin="0,10,0,0" />
+                    <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource SuccessBrush}" Margin="0,6,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Content="Registrar reporte" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" />
+                    </StackPanel>
+                    <ProgressBar IsIndeterminate="True" Height="3" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

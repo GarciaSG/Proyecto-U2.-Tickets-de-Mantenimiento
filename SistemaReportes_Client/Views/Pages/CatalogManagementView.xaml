@@ -1,0 +1,47 @@
+<UserControl x:Class="SistemaReportes_Client.Views.Pages.CatalogManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.9*"/></Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+            <DockPanel Margin="0,0,0,14">
+                <TextBlock Style="{StaticResource PageTitle}" Text="Catálogos" />
+                <ComboBox ItemsSource="{Binding CatalogOptions}" SelectedItem="{Binding SelectedCatalog}" Width="190" DockPanel.Dock="Right" />
+            </DockPanel>
+            <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" MinHeight="390">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60" />
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="*" />
+                    <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo}" Width="80" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <Button Content="Activar / desactivar seleccionado" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleActiveCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+        </StackPanel>
+        <StackPanel Grid.Column="1">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Agregar elemento" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="NOMBRE" />
+                    <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="Agregar" Style="{StaticResource PrimaryButton}" Command="{Binding AddCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Editar elemento seleccionado" />
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="Seleccionado: " Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding SelectedItem.Nombre}" Foreground="{StaticResource MutedBrush}"/></StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="NUEVO NOMBRE" />
+                    <TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="Guardar cambios" Style="{StaticResource SecondaryButton}" Command="{Binding UpdateCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        <Border Grid.ColumnSpan="2" VerticalAlignment="Bottom" Background="White" Padding="10" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0">
+            <StackPanel>
+                <ProgressBar Height="3" Margin="0,0,0,6" IsIndeterminate="True" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" />
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource SuccessBrush}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

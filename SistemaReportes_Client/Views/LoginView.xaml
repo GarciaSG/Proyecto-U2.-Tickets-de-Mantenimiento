@@ -1,0 +1,27 @@
+<UserControl x:Class="SistemaReportes_Client.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:SistemaReportes_Client.Helpers">
+    <Grid Background="{StaticResource PageBrush}">
+        <Border Width="430" Padding="34" Style="{StaticResource CardBorder}"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel>
+                <Border Width="58" Height="58" CornerRadius="14" Background="{StaticResource BrandLightBrush}" HorizontalAlignment="Left" Margin="0,0,0,18">
+                    <TextBlock Text="RM" FontSize="22" FontWeight="Bold" Foreground="{StaticResource BrandBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="Sistema de reportes" FontSize="26" FontWeight="SemiBold" />
+                <TextBlock Text="de mantenimiento" FontSize="26" FontWeight="SemiBold" Margin="0,-2,0,5" />
+                <TextBlock Text="Accede con la cuenta de tu departamento." Foreground="{StaticResource MutedBrush}" Margin="0,0,0,16" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="CUENTA" />
+                <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="CONTRASEÑA" />
+                <PasswordBox helpers:PasswordBoxBinder.BoundPassword="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="{Binding InformationMessage}" Foreground="{StaticResource BrandBrush}" Margin="0,12,0,0" />
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" Margin="0,8,0,0" />
+                <Button Content="Iniciar sesión" Style="{StaticResource PrimaryButton}" Command="{Binding LoginCommand}" Margin="0,18,0,0" />
+                <ProgressBar IsIndeterminate="True" Height="3" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <TextBlock Text="La aplicación se conecta directamente al servicio institucional." FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,18,0,0" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

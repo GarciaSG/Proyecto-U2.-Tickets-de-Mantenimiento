@@ -6,7 +6,7 @@ namespace SistemaReportes_API.Repositories
     public class RefreshTokenRepository : GenericRepository<Refreshtoken>
     {
 
-        public RefreshTokenRepository(SistemareportesmantenimientoContext context) :base(context)
+        public RefreshTokenRepository(Data.SistemareportesmantenimientoContext context) :base(context)
         {
         }
 

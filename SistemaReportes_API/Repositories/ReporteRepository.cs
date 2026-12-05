@@ -8,7 +8,7 @@ namespace SistemaReportes_API.Repositories
 {
     public class ReporteRepository : GenericRepository<Reporte>
     {
-        public ReporteRepository(SistemareportesmantenimientoContext context) : base(context)
+        public ReporteRepository(Data.SistemareportesmantenimientoContext context) : base(context)
         {
             
         }
