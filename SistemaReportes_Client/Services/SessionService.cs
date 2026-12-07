@@ -12,7 +12,7 @@ namespace SistemaReportes_Client.Services;
 public sealed class SessionService
 {
     private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("SistemaReportesMantenimiento-WPF-v1");
-    private readonly string _refreshTokenPath = Path.Combine(
+    private readonly string refreshTokenPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "SistemaReportesMantenimiento.WpfApi", "refresh-token.dat");
 
@@ -52,8 +52,8 @@ public sealed class SessionService
     {
         try
         {
-            if (!File.Exists(_refreshTokenPath)) return null;
-            var protectedBytes = File.ReadAllBytes(_refreshTokenPath);
+            if (!File.Exists(refreshTokenPath)) return null;
+            var protectedBytes = File.ReadAllBytes(refreshTokenPath);
             var clearBytes = ProtectedData.Unprotect(protectedBytes, Entropy, DataProtectionScope.CurrentUser);
             RefreshToken = Encoding.UTF8.GetString(clearBytes);
             return RefreshToken;
@@ -78,7 +78,7 @@ public sealed class SessionService
         CurrentAccount = null;
         try
         {
-            if (File.Exists(_refreshTokenPath)) File.Delete(_refreshTokenPath);
+            if (File.Exists(refreshTokenPath)) File.Delete(refreshTokenPath);
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
@@ -86,10 +86,10 @@ public sealed class SessionService
 
     private void PersistRefreshToken(string token)
     {
-        var directory = Path.GetDirectoryName(_refreshTokenPath)!;
+        var directory = Path.GetDirectoryName(refreshTokenPath)!;
         Directory.CreateDirectory(directory);
         var clearBytes = Encoding.UTF8.GetBytes(token);
         var protectedBytes = ProtectedData.Protect(clearBytes, Entropy, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(_refreshTokenPath, protectedBytes);
+        File.WriteAllBytes(refreshTokenPath, protectedBytes);
     }
 }

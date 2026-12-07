@@ -11,21 +11,21 @@ namespace SistemaReportes_Client.Services;
 public sealed class AuthApiService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
-    private readonly IHttpClientFactory _factory;
-    private readonly SessionService _session;
-    private readonly SemaphoreSlim _refreshLock = new(1, 1);
+    private readonly IHttpClientFactory factory;
+    private readonly SessionService session;
+    private readonly SemaphoreSlim refresh = new(1, 1);
 
-    public AuthApiService(IHttpClientFactory factory, SessionService session)
+    public AuthApiService(IHttpClientFactory Factory, SessionService Session)
     {
-        _factory = factory;
-        _session = session;
+        factory = Factory;
+        session = Session;
     }
 
-    private HttpClient PublicClient => _factory.CreateClient("PublicApi");
+    private HttpClient PublicClient => factory.CreateClient("PublicApi");
 
-    public async Task<LoginResponseDTO> LoginAsync(LoginDTO dto, CancellationToken cancellationToken = default)
+    public async Task<LoginResponseDTO> LoginAsync(LoginDTO dto, CancellationToken cancellationToken)
     {
-        using var response = await PublicClient.PostAsJsonAsync("api/auth", dto, cancellationToken);
+        var response = await PublicClient.PostAsJsonAsync("api/auth", dto, cancellationToken);
         if (!response.IsSuccessStatusCode)
             throw await BuildApiExceptionAsync(response, cancellationToken);
 
@@ -33,22 +33,22 @@ public sealed class AuthApiService
         return result ?? throw new ApiException(response.StatusCode, ["La API devolvió una respuesta de inicio de sesión vacía."]);
     }
 
-    public async Task ChangePasswordAsync(CambiarPasswordDTO dto, CancellationToken cancellationToken = default)
+    public async Task ChangePasswordAsync(CambiarPasswordDTO dto, CancellationToken cancellationToken)
     {
-        using var response = await PublicClient.PostAsJsonAsync("api/auth/cambiar-password", dto, cancellationToken);
+        var response = await PublicClient.PostAsJsonAsync("api/auth/cambiar-password", dto, cancellationToken);
         if (!response.IsSuccessStatusCode)
             throw await BuildApiExceptionAsync(response, cancellationToken);
     }
 
     public async Task<bool> TryRestoreSessionAsync(CancellationToken cancellationToken = default)
     {
-        var persistedRefreshToken = _session.LoadPersistedRefreshToken();
+        var persistedRefreshToken = session.LoadPersistedRefreshToken();
         if (string.IsNullOrWhiteSpace(persistedRefreshToken)) return false;
 
         try
         {
             var success = await RefreshCoreAsync(persistedRefreshToken, cancellationToken);
-            if (!success) _session.ClearSession();
+            if (!success) session.ClearSession();
             return success;
         }
         catch (HttpRequestException)
@@ -63,25 +63,25 @@ public sealed class AuthApiService
 
     public async Task<bool> TryRefreshAfterUnauthorizedAsync(string accessTokenUsed, CancellationToken cancellationToken)
     {
-        await _refreshLock.WaitAsync(cancellationToken);
+        await refresh.WaitAsync(cancellationToken);
         try
         {
-            if (!string.IsNullOrWhiteSpace(_session.AccessToken) &&
-                !string.Equals(_session.AccessToken, accessTokenUsed, StringComparison.Ordinal))
+            if (!string.IsNullOrWhiteSpace(session.AccessToken) &&
+                !string.Equals(session.AccessToken, accessTokenUsed, StringComparison.Ordinal))
                 return true;
 
-            if (string.IsNullOrWhiteSpace(_session.RefreshToken)) return false;
-            return await RefreshCoreAsync(_session.RefreshToken, cancellationToken);
+            if (string.IsNullOrWhiteSpace(session.RefreshToken)) return false;
+            return await RefreshCoreAsync(session.RefreshToken, cancellationToken);
         }
         finally
         {
-            _refreshLock.Release();
+            refresh.Release();
         }
     }
 
     private async Task<bool> RefreshCoreAsync(string refreshToken, CancellationToken cancellationToken)
     {
-        using var response = await PublicClient.PostAsJsonAsync(
+        var response = await PublicClient.PostAsJsonAsync(
             "api/auth/refresh", new RefreshTokenDTO { RefreshToken = refreshToken }, cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.BadRequest)
@@ -94,7 +94,7 @@ public sealed class AuthApiService
         if (result is null || string.IsNullOrWhiteSpace(result.Jwt) || string.IsNullOrWhiteSpace(result.RefreshToken))
             return false;
 
-        _session.SetTokens(result);
+        session.SetTokens(result);
         return true;
     }
 

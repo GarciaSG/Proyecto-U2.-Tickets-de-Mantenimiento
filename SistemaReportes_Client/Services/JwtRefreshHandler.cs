@@ -6,20 +6,20 @@ using System.Text;
 namespace SistemaReportes_Client.Services;
 public sealed class JwtRefreshHandler : DelegatingHandler
 {
-    private readonly SessionService _session;
-    private readonly AuthApiService _auth;
+    private readonly SessionService session;
+    private readonly AuthApiService auth;
 
-    public JwtRefreshHandler(SessionService session, AuthApiService auth)
+    public JwtRefreshHandler(SessionService Session, AuthApiService Auth)
     {
-        _session = session;
-        _auth = auth;
+        session = Session;
+        auth = Auth;
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var tokenUsed = _session.AccessToken;
-        var role = _session.CurrentAccount?.Role ?? "sin-sesion";
+        var tokenUsed = session.AccessToken;
+        var role = session.CurrentAccount?.Role ?? "sin-sesion";
         if (!string.IsNullOrWhiteSpace(tokenUsed))
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tokenUsed);
 
@@ -51,11 +51,11 @@ public sealed class JwtRefreshHandler : DelegatingHandler
             return firstResponse;
         }
 
-        if (string.IsNullOrWhiteSpace(_session.RefreshToken))
+        if (string.IsNullOrWhiteSpace(session.RefreshToken))
         {
             retryRequest.Dispose();
             firstResponse.Dispose();
-            _session.InvalidateSession();
+            session.InvalidateSession();
             return CreateUnauthorizedResponse(request);
         }
 
@@ -64,7 +64,7 @@ public sealed class JwtRefreshHandler : DelegatingHandler
         bool refreshed;
         try
         {
-            refreshed = await _auth.TryRefreshAfterUnauthorizedAsync(tokenUsed, cancellationToken);
+            refreshed = await auth.TryRefreshAfterUnauthorizedAsync(tokenUsed, cancellationToken);
         }
         catch
         {
@@ -72,14 +72,14 @@ public sealed class JwtRefreshHandler : DelegatingHandler
             throw;
         }
 
-        if (!refreshed || string.IsNullOrWhiteSpace(_session.AccessToken))
+        if (!refreshed || string.IsNullOrWhiteSpace(session.AccessToken))
         {
             retryRequest.Dispose();
-            _session.InvalidateSession();
+            session.InvalidateSession();
             return CreateUnauthorizedResponse(request);
         }
 
-        retryRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _session.AccessToken);
+        retryRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
 
         HttpResponseMessage retryResponse;
         try
@@ -97,14 +97,15 @@ public sealed class JwtRefreshHandler : DelegatingHandler
 
         if (retryResponse.StatusCode == HttpStatusCode.Unauthorized)
         {
-            _session.InvalidateSession();
+            session.InvalidateSession();
         }
 
         return retryResponse;
     }
 
     private static HttpResponseMessage CreateUnauthorizedResponse(HttpRequestMessage request)
-        => new(HttpStatusCode.Unauthorized)
+    {
+        return new HttpResponseMessage(HttpStatusCode.Unauthorized)
         {
             RequestMessage = request,
             Content = new StringContent(
@@ -112,6 +113,7 @@ public sealed class JwtRefreshHandler : DelegatingHandler
                 Encoding.UTF8,
                 "text/plain")
         };
+    }
 
     private static async Task<HttpRequestMessage> CloneRequestAsync(
         HttpRequestMessage request, CancellationToken cancellationToken)
