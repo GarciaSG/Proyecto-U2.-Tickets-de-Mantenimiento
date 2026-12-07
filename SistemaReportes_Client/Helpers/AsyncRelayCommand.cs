@@ -4,46 +4,46 @@ namespace SistemaReportes_Client.Helpers;
 
 public sealed class AsyncRelayCommand : ICommand
 {
-    private readonly Func<object?, Task> execute;
-    private readonly Predicate<object?>? canExecute;
-    private readonly Action<Exception>? onError;
-    private bool isExecuting;
+    private readonly Func<object?, Task> _execute;
+    private readonly Predicate<object?>? _canExecute;
+    private readonly Action<Exception>? _onError;
+    private bool _isExecuting;
 
-    public AsyncRelayCommand(Func<Task> Execute, Func<bool>? CanExecute = null, Action<Exception>? OnError = null)
+    public AsyncRelayCommand(Func<Task> execute, Func<bool>? canExecute = null, Action<Exception>? onError = null)
     {
-        ArgumentNullException.ThrowIfNull(Execute);
-        execute = _ => Execute();
-        canExecute = CanExecute is null ? null : _ => CanExecute();
-        onError = OnError;
+        ArgumentNullException.ThrowIfNull(execute);
+        _execute = _ => execute();
+        _canExecute = canExecute is null ? null : _ => canExecute();
+        _onError = onError;
     }
 
-    public AsyncRelayCommand(Func<object?, Task> exec, Predicate<object?>? canExecute = null, Action<Exception>? onError = null)
+    public AsyncRelayCommand(Func<object?, Task> execute, Predicate<object?>? canExecute = null, Action<Exception>? onError = null)
     {
-        execute = exec ?? throw new ArgumentNullException(nameof(exec));
-        this.canExecute = canExecute;
-        this.onError = onError;
+        _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+        _canExecute = canExecute;
+        _onError = onError;
     }
 
-    public bool CanExecute(object? parameter) => !isExecuting && (canExecute?.Invoke(parameter) ?? true);
+    public bool CanExecute(object? parameter) => !_isExecuting && (_canExecute?.Invoke(parameter) ?? true);
 
     public async void Execute(object? parameter)
     {
         if (!CanExecute(parameter)) return;
 
-        isExecuting = true;
+        _isExecuting = true;
         RaiseCanExecuteChanged();
         try
         {
-            await execute(parameter);
+            await _execute(parameter);
         }
         catch (Exception ex)
         {
-            if (onError is not null) onError(ex);
+            if (_onError is not null) _onError(ex);
             else System.Diagnostics.Debug.WriteLine(ex);
         }
         finally
         {
-            isExecuting = false;
+            _isExecuting = false;
             RaiseCanExecuteChanged();
         }
     }

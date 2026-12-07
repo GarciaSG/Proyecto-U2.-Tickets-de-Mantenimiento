@@ -5,16 +5,16 @@ namespace SistemaReportes_Client.Helpers;
 
 public abstract class BaseViewModel : INotifyPropertyChanged
 {
-    private bool isBusy;
-    private string errorMessage = string.Empty;
-    private string successMessage = string.Empty;
+    private bool _isBusy;
+    private string _errorMessage = string.Empty;
+    private string _successMessage = string.Empty;
 
     public bool IsBusy
     {
-        get => isBusy;
+        get => _isBusy;
         set
         {
-            if (SetProperty(ref isBusy, value))
+            if (SetProperty(ref _isBusy, value))
             {
                 OnPropertyChanged(nameof(IsNotBusy));
                 System.Windows.Input.CommandManager.InvalidateRequerySuggested();
@@ -26,22 +26,20 @@ public abstract class BaseViewModel : INotifyPropertyChanged
 
     public string ErrorMessage
     {
-        get => errorMessage;
-        set => SetProperty(ref errorMessage, value);
+        get => _errorMessage;
+        set => SetProperty(ref _errorMessage, value);
     }
 
     public string SuccessMessage
     {
-        get => successMessage;
-        set => SetProperty(ref successMessage, value);
+        get => _successMessage;
+        set => SetProperty(ref _successMessage, value);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
     protected bool SetProperty<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {

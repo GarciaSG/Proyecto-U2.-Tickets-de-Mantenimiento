@@ -4,30 +4,24 @@ namespace SistemaReportes_Client.Helpers;
 
 public sealed class RelayCommand : ICommand
 {
-    private readonly Action<object?> execute;
-    private readonly Predicate<object?>? canExecute;
+    private readonly Action<object?> _execute;
+    private readonly Predicate<object?>? _canExecute;
 
-    public RelayCommand(Action execute, Func<bool>? CanExecute = null)
+    public RelayCommand(Action execute, Func<bool>? canExecute = null)
     {
         ArgumentNullException.ThrowIfNull(execute);
-        this.execute = _ => execute();
-        canExecute = CanExecute is null ? null : _ => CanExecute();
+        _execute = _ => execute();
+        _canExecute = canExecute is null ? null : _ => canExecute();
     }
 
-    public RelayCommand(Action<object?> exec, Predicate<object?>? ce = null)
+    public RelayCommand(Action<object?> execute, Predicate<object?>? canExecute = null)
     {
-        execute = exec ?? throw new ArgumentNullException(nameof(exec));
-        canExecute = ce;
+        _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+        _canExecute = canExecute;
     }
 
-    public bool CanExecute(object? parameter)
-    {
-        return canExecute?.Invoke(parameter) ?? true;
-    }
-    public void Execute(object? parameter)
-    {
-        execute(parameter);
-    }
+    public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
+    public void Execute(object? parameter) => _execute(parameter);
 
     public event EventHandler? CanExecuteChanged
     {

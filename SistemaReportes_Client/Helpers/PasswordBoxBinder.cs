@@ -26,25 +26,16 @@ public static class PasswordBoxBinder
     }
 
     public static string GetBoundPassword(DependencyObject element)
-    {
-        return (string)element.GetValue(BoundPasswordProperty);
-
-    }
+        => (string)element.GetValue(BoundPasswordProperty);
 
     public static void SetBoundPassword(DependencyObject element, string value)
-    {
-        element.SetValue(BoundPasswordProperty, value);
-    }
+        => element.SetValue(BoundPasswordProperty, value);
 
     private static bool GetIsUpdating(DependencyObject element)
-    {
-        return (bool)element.GetValue(IsUpdatingProperty);
-    }
+        => (bool)element.GetValue(IsUpdatingProperty);
 
     private static void SetIsUpdating(DependencyObject element, bool value)
-    {
-        element.SetValue(IsUpdatingProperty, value);
-    }
+        => element.SetValue(IsUpdatingProperty, value);
 
     private static void OnBoundPasswordChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
