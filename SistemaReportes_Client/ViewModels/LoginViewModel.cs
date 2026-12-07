@@ -7,25 +7,25 @@ namespace SistemaReportes_Client.ViewModels;
 
 public sealed class LoginViewModel : BaseViewModel
 {
-    private readonly AuthApiService _auth;
-    private readonly SessionService _session;
-    private string _username = string.Empty;
-    private string _password = string.Empty;
-    private string _informationMessage = string.Empty;
+    private readonly AuthApiService auth;
+    private readonly SessionService session;
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string informationMessage = string.Empty;
 
     public LoginViewModel(AuthApiService auth, SessionService session)
     {
-        _auth = auth;
-        _session = session;
+        this.auth = auth;
+        this.session = session;
         LoginCommand = new AsyncRelayCommand(LoginAsync, () => IsNotBusy, SetError);
     }
 
     public event Action? LoginSucceeded;
     public event Action<string, string>? PasswordChangeRequired;
 
-    public string Username { get => _username; set => SetProperty(ref _username, value); }
-    public string Password { get => _password; set => SetProperty(ref _password, value); }
-    public string InformationMessage { get => _informationMessage; set => SetProperty(ref _informationMessage, value); }
+    public string Username { get => username; set => SetProperty(ref username, value); }
+    public string Password { get => password; set => SetProperty(ref password, value); }
+    public string InformationMessage { get => informationMessage; set => SetProperty(ref informationMessage, value); }
     public ICommand LoginCommand { get; }
 
     private async Task LoginAsync()
@@ -41,16 +41,16 @@ public sealed class LoginViewModel : BaseViewModel
         IsBusy = true;
         try
         {
-            var response = await _auth.LoginAsync(new LoginDTO { User = Username.Trim(), Password = Password });
+            var response = await auth.LoginAsync(new LoginDTO { User = Username.Trim(), Password = Password });
             if (response.DebeCambiarPassword)
             {
-                _session.ClearSession();
+                session.ClearSession();
                 PasswordChangeRequired?.Invoke(Username.Trim(), Password);
                 Password = string.Empty;
                 return;
             }
 
-            _session.SetTokens(response);
+            session.SetTokens(response);
             Password = string.Empty;
             LoginSucceeded?.Invoke();
         }

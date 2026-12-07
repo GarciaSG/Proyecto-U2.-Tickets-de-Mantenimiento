@@ -8,22 +8,22 @@ namespace SistemaReportes_Client.ViewModels;
 
 public sealed class ShellViewModel : BaseViewModel
 {
-    private readonly IServiceProvider _services;
-    private readonly SessionService _session;
-    private readonly ShellNavigationService _navigation;
-    private object? _currentPage;
-    private string _pageTitle = string.Empty;
-    private Func<object>? _currentPageFactory;
-    private Func<object>? _returnPageFactory;
+    private readonly IServiceProvider services;
+    private readonly SessionService session;
+    private readonly ShellNavigationService navigation;
+    private object? currentPage;
+    private string pageTitle = string.Empty;
+    private Func<object>? currentPageFactory;
+    private Func<object>? returnPageFactory;
 
-    public ShellViewModel(IServiceProvider services, SessionService session, ShellNavigationService navigation)
+    public ShellViewModel(IServiceProvider Services, SessionService Session, ShellNavigationService Navigation)
     {
-        _services = services;
-        _session = session;
-        _navigation = navigation;
-        _navigation.OpenReport = OpenReport;
-        _navigation.GoToMyReports = ShowMyReports;
-        _navigation.Back = GoBack;
+        services = Services;
+        session = Session;
+        navigation = Navigation;
+        navigation.OpenReport = OpenReport;
+        navigation.GoToMyReports = ShowMyReports;
+        navigation.Back = GoBack;
 
         ShowDepartmentsCommand = new RelayCommand(ShowDepartments, () => IsPlaneacion);
         ShowCatalogsCommand = new RelayCommand(ShowCatalogs, () => IsPlaneacion);
@@ -37,14 +37,14 @@ public sealed class ShellViewModel : BaseViewModel
     }
 
     public event Action? LogoutRequested;
-    public string AccountName => _session.CurrentAccount?.Name ?? string.Empty;
-    public string RoleName => _session.CurrentAccount?.Role ?? string.Empty;
+    public string AccountName => session.CurrentAccount?.Name ?? string.Empty;
+    public string RoleName => session.CurrentAccount?.Role ?? string.Empty;
     public bool IsPlaneacion => RoleName == nameof(TipoCuenta.Planeacion);
     public bool IsMantenimiento => RoleName == nameof(TipoCuenta.Mantenimiento);
     public bool IsDepartamento => RoleName == nameof(TipoCuenta.Departamento);
 
-    public string PageTitle { get => _pageTitle; private set => SetProperty(ref _pageTitle, value); }
-    public object? CurrentPage { get => _currentPage; private set => SetProperty(ref _currentPage, value); }
+    public string PageTitle { get => pageTitle; private set => SetProperty(ref pageTitle, value); }
+    public object? CurrentPage { get => currentPage; private set => SetProperty(ref currentPage, value); }
 
     public ICommand ShowDepartmentsCommand { get; }
     public ICommand ShowCatalogsCommand { get; }
@@ -65,7 +65,7 @@ public sealed class ShellViewModel : BaseViewModel
     private void SetPage(string title, Func<object> factory)
     {
         if (IsBusy) return;
-        _currentPageFactory = factory;
+        currentPageFactory = factory;
         PageTitle = title;
         CurrentPage = factory();
     }
@@ -73,44 +73,44 @@ public sealed class ShellViewModel : BaseViewModel
     private void ShowDepartments()
     {
         if (!IsPlaneacion) return;
-        SetPage("Administración de departamentos", () => _services.GetRequiredService<DepartmentsViewModel>());
+        SetPage("Administración de departamentos", () => services.GetRequiredService<DepartmentsViewModel>());
     }
 
     private void ShowCatalogs()
     {
         if (!IsPlaneacion) return;
-        SetPage("Tipos de problema y lugares", () => _services.GetRequiredService<CatalogManagementViewModel>());
+        SetPage("Tipos de problema y lugares", () => services.GetRequiredService<CatalogManagementViewModel>());
     }
 
     private void ShowSummary()
     {
         if (!IsPlaneacion) return;
-        SetPage("Resumen mensual por tipo", () => _services.GetRequiredService<MonthlySummaryViewModel>());
+        SetPage("Resumen mensual por tipo", () => services.GetRequiredService<MonthlySummaryViewModel>());
     }
 
     private void ShowPendingReports()
     {
         if (!IsMantenimiento) return;
-        SetPage("Bandeja de mantenimiento", () => _services.GetRequiredService<PendingReportsViewModel>());
+        SetPage("Bandeja de mantenimiento", () => services.GetRequiredService<PendingReportsViewModel>());
     }
 
     private void ShowNewReport()
     {
         if (!IsDepartamento) return;
-        SetPage("Registrar nuevo reporte", () => _services.GetRequiredService<NewReportViewModel>());
+        SetPage("Registrar nuevo reporte", () => services.GetRequiredService<NewReportViewModel>());
     }
 
     private void ShowMyReports()
     {
         if (!IsDepartamento) return;
-        SetPage("Mis reportes", () => _services.GetRequiredService<MyReportsViewModel>());
+        SetPage("Mis reportes", () => services.GetRequiredService<MyReportsViewModel>());
     }
 
     private void OpenReport(int id)
     {
         if (!(IsMantenimiento || IsDepartamento)) return;
-        _returnPageFactory = _currentPageFactory;
-        var vm = _services.GetRequiredService<ReportDetailViewModel>();
+        returnPageFactory = currentPageFactory;
+        var vm = services.GetRequiredService<ReportDetailViewModel>();
         vm.Initialize(id);
         PageTitle = $"Detalle del reporte #{id}";
         CurrentPage = vm;
@@ -118,11 +118,11 @@ public sealed class ShellViewModel : BaseViewModel
 
     private void GoBack()
     {
-        if (_returnPageFactory is not null)
+        if (returnPageFactory is not null)
         {
-            _currentPageFactory = _returnPageFactory;
-            CurrentPage = _returnPageFactory();
-            _returnPageFactory = null;
+            currentPageFactory = returnPageFactory;
+            CurrentPage = returnPageFactory();
+            returnPageFactory = null;
             PageTitle = IsMantenimiento ? "Bandeja de mantenimiento" : "Mis reportes";
         }
         else
@@ -133,7 +133,7 @@ public sealed class ShellViewModel : BaseViewModel
 
     private void Logout()
     {
-        _session.ClearSession();
+        session.ClearSession();
         LogoutRequested?.Invoke();
     }
 }

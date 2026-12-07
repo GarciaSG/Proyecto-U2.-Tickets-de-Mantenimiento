@@ -8,15 +8,15 @@ namespace SistemaReportes_Client.ViewModels;
 
 public sealed class PendingReportsViewModel : BaseViewModel
 {
-    private readonly MaintenanceApiService _api;
-    private readonly ShellNavigationService _navigation;
+    private readonly MaintenanceApiService api;
+    private readonly ShellNavigationService navigation;
     private bool _showAll;
     private ReportListItemDto? _selectedReport;
 
-    public PendingReportsViewModel(MaintenanceApiService api, ShellNavigationService navigation)
+    public PendingReportsViewModel(MaintenanceApiService API, ShellNavigationService Navigation)
     {
-        _api = api;
-        _navigation = navigation;
+        api = API;
+        navigation = Navigation;
         Reports = [];
         LoadCommand = new AsyncRelayCommand(LoadAsync, () => IsNotBusy, SetError);
         OpenDetailCommand = new RelayCommand(OpenDetail, () => SelectedReport is not null);
@@ -50,7 +50,7 @@ public sealed class PendingReportsViewModel : BaseViewModel
         ClearMessages();
         try
         {
-            var items = ShowAll ? await _api.GetAllReportsAsync() : await _api.GetPendingReportsAsync();
+            var items = ShowAll ? await api.GetAllReportsAsync() : await api.GetPendingReportsAsync();
             Reports.Clear();
             foreach (var item in items) Reports.Add(item);
         }
@@ -60,6 +60,6 @@ public sealed class PendingReportsViewModel : BaseViewModel
 
     private void OpenDetail()
     {
-        if (SelectedReport is not null) _navigation.OpenReport?.Invoke(SelectedReport.Id);
+        if (SelectedReport is not null) navigation.OpenReport?.Invoke(SelectedReport.Id);
     }
 }

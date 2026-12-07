@@ -7,30 +7,30 @@ namespace SistemaReportes_Client.ViewModels;
 
 public sealed class MainWindowViewModel : BaseViewModel
 {
-    private readonly IServiceProvider _services;
-    private readonly AuthApiService _auth;
-    private readonly SessionService _session;
-    private object? _currentViewModel;
-    private bool _initialized;
+    private readonly IServiceProvider services;
+    private readonly AuthApiService auth;
+    private readonly SessionService session;
+    private object? currentViewModel;
+    private bool initialized;
 
-    public MainWindowViewModel(IServiceProvider services, AuthApiService auth, SessionService session)
+    public MainWindowViewModel(IServiceProvider Services, AuthApiService Auth, SessionService Session)
     {
-        _services = services;
-        _auth = auth;
-        _session = session;
-        _session.SessionExpired += OnSessionExpired;
+        services = Services;
+        auth = Auth;
+        session = Session;
+        session.SessionExpired += OnSessionExpired;
     }
 
     public object? CurrentViewModel
     {
-        get => _currentViewModel;
-        private set => SetProperty(ref _currentViewModel, value);
+        get => currentViewModel;
+        private set => SetProperty(ref currentViewModel, value);
     }
 
     public async Task InitializeAsync()
     {
-        if (_initialized) return;
-        _initialized = true;
+        if (initialized) return;
+        initialized = true;
 
         var startupLogin = CreateLoginViewModel();
         startupLogin.InformationMessage = "Comprobando si existe una sesión guardada...";
@@ -39,7 +39,7 @@ public sealed class MainWindowViewModel : BaseViewModel
 
         try
         {
-            if (await _auth.TryRestoreSessionAsync())
+            if (await auth.TryRestoreSessionAsync())
             {
                 ShowShell();
             }
@@ -51,7 +51,7 @@ public sealed class MainWindowViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            _session.ClearSession();
+            session.ClearSession();
             startupLogin.InformationMessage = "No se pudo restaurar la sesión. Inicia sesión nuevamente.";
             startupLogin.IsBusy = false;
             System.Diagnostics.Debug.WriteLine(ex);
@@ -60,7 +60,7 @@ public sealed class MainWindowViewModel : BaseViewModel
 
     private LoginViewModel CreateLoginViewModel()
     {
-        var vm = _services.GetRequiredService<LoginViewModel>();
+        var vm = services.GetRequiredService<LoginViewModel>();
         vm.LoginSucceeded += ShowShell;
         vm.PasswordChangeRequired += ShowChangePassword;
         return vm;
@@ -76,7 +76,7 @@ public sealed class MainWindowViewModel : BaseViewModel
 
     private void ShowChangePassword(string username, string temporaryPassword)
     {
-        var vm = _services.GetRequiredService<ChangePasswordViewModel>();
+        var vm = services.GetRequiredService<ChangePasswordViewModel>();
         vm.Initialize(username, temporaryPassword);
         vm.Completed += changedUser => ShowLogin(changedUser, "Contraseña actualizada. Inicia sesión con la nueva contraseña.");
         CurrentViewModel = vm;
@@ -84,7 +84,7 @@ public sealed class MainWindowViewModel : BaseViewModel
 
     private void ShowShell()
     {
-        var vm = _services.GetRequiredService<ShellViewModel>();
+        var vm = services.GetRequiredService<ShellViewModel>();
         vm.LogoutRequested += () => ShowLogin(information: "Sesión cerrada.");
         CurrentViewModel = vm;
     }

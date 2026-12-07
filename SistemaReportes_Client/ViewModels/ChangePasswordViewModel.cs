@@ -1,31 +1,31 @@
-using System.Windows.Input;
-using SIstemaReportes_Core.DTOs;
 using SistemaReportes_Client.Helpers;
 using SistemaReportes_Client.Services;
+using SIstemaReportes_Core.DTOs;
+using System.Windows.Input;
 
 namespace SistemaReportes_Client.ViewModels;
 
 public sealed class ChangePasswordViewModel : BaseViewModel
 {
-    private readonly AuthApiService _auth;
-    private string _username = string.Empty;
-    private string _temporaryPassword = string.Empty;
-    private string _newPassword = string.Empty;
-    private string _confirmPassword = string.Empty;
-    private readonly ICommand _saveCommand;
+    private readonly AuthApiService auth;
+    private string username = string.Empty;
+    private string temporaryPassword = string.Empty;
+    private string newPassword = string.Empty;
+    private string confirmPassword = string.Empty;
+    private readonly ICommand saveCommand;
 
     public ChangePasswordViewModel(AuthApiService auth)
     {
-        _auth = auth;
-        _saveCommand = new AsyncRelayCommand(SaveAsync, () => IsNotBusy, SetError);
+        this.auth = auth;
+        saveCommand = new AsyncRelayCommand(SaveAsync, () => IsNotBusy, SetError);
     }
 
     public event Action<string>? Completed;
-    public string Username { get => _username; set => SetProperty(ref _username, value); }
-    public string TemporaryPassword { get => _temporaryPassword; set => SetProperty(ref _temporaryPassword, value); }
-    public string NewPassword { get => _newPassword; set => SetProperty(ref _newPassword, value); }
-    public string ConfirmPassword { get => _confirmPassword; set => SetProperty(ref _confirmPassword, value); }
-    public ICommand SaveCommand => _saveCommand;
+    public string Username { get => username; set => SetProperty(ref username, value); }
+    public string TemporaryPassword { get => temporaryPassword; set => SetProperty(ref temporaryPassword, value); }
+    public string NewPassword { get => newPassword; set => SetProperty(ref newPassword, value); }
+    public string ConfirmPassword { get => confirmPassword; set => SetProperty(ref confirmPassword, value); }
+    public ICommand SaveCommand => saveCommand;
 
     public void Initialize(string username, string temporaryPassword)
     {
@@ -58,7 +58,7 @@ public sealed class ChangePasswordViewModel : BaseViewModel
         IsBusy = true;
         try
         {
-            await _auth.ChangePasswordAsync(new CambiarPasswordDTO
+            await auth.ChangePasswordAsync(new CambiarPasswordDTO
             {
                 User = Username,
                 PasswordTemporal = TemporaryPassword,

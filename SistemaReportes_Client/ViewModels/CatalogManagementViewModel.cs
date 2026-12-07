@@ -10,10 +10,10 @@ namespace SistemaReportes_Client.ViewModels;
 public sealed class CatalogManagementViewModel : BaseViewModel
 {
     private readonly MaintenanceApiService _api;
-    private string _selectedCatalog = "Tipos de problema";
-    private string _newName = string.Empty;
-    private string _editName = string.Empty;
-    private CatalogItemDto? _selectedItem;
+    private string selectedCatalog = "Tipos de problema";
+    private string newName = string.Empty;
+    private string editName = string.Empty;
+    private CatalogItemDto? selectedItem;
 
     public CatalogManagementViewModel(MaintenanceApiService api)
     {
@@ -31,17 +31,17 @@ public sealed class CatalogManagementViewModel : BaseViewModel
     public ObservableCollection<CatalogItemDto> Items { get; }
     public string SelectedCatalog
     {
-        get => _selectedCatalog;
-        set { if (SetProperty(ref _selectedCatalog, value)) _ = LoadAsync(); }
+        get => selectedCatalog;
+        set { if (SetProperty(ref selectedCatalog, value)) _ = LoadAsync(); }
     }
-    public string NewName { get => _newName; set => SetProperty(ref _newName, value); }
-    public string EditName { get => _editName; set => SetProperty(ref _editName, value); }
+    public string NewName { get => newName; set => SetProperty(ref newName, value); }
+    public string EditName { get => editName; set => SetProperty(ref editName, value); }
     public CatalogItemDto? SelectedItem
     {
-        get => _selectedItem;
+        get => selectedItem;
         set
         {
-            if (SetProperty(ref _selectedItem, value))
+            if (SetProperty(ref selectedItem, value))
             {
                 EditName = value?.Nombre ?? string.Empty;
                 (UpdateCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
