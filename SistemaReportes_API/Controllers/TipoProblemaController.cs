@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SistemaReportes_API.Mappers;
 using SistemaReportes_API.Services;
 using SIstemaReportes_Core.Common.Enumms;
 using SIstemaReportes_Core.DTOs;
@@ -76,12 +77,7 @@ namespace SistemaReportes_API.Controllers
             var incluirInactivos = User.IsInRole(nameof(TipoCuenta.Planeacion));
             var tipos = await service.ListarAsync(incluirInactivos);
 
-            return Ok(tipos.Select(tipo => new
-            {
-                tipo.Id,
-                tipo.Nombre,
-                Activo = tipo.Activo == 1
-            }));
+            return Ok(tipos.Select(x => x.ToDTO()));
         }
     }
 }

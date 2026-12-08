@@ -6,6 +6,7 @@ using SIstemaReportes_Core.Common.Enumms;
 using SIstemaReportes_Core.DTOs;
 using SIstemaReportes_Core.Validators;
 using System.Security.Claims;
+using SistemaReportes_API.Mappers;
 
 namespace SistemaReportes_API.Controllers
 {
@@ -57,17 +58,7 @@ namespace SistemaReportes_API.Controllers
         {
             var reportes = await service.ListarPendientesAsync();
 
-            return Ok(reportes.Select(reporte => new
-            {
-                reporte.Id,
-                reporte.Descripcion,
-                reporte.Estado,
-                reporte.Urgencia,
-                reporte.FechaCreacion,
-                Departamento = reporte.IdCuentaNavigation.Identificador,
-                Lugar = reporte.IdLugarNavigation.Nombre,
-                TipoProblema = reporte.IdTipoProblemaNavigation.Nombre
-            }));
+            return Ok(reportes.Select(reportes => reportes.ToResumenDTO(incluirDepartamento: true)));
         }
 
         [HttpPut("{id:int}/resolver")]
@@ -118,16 +109,7 @@ namespace SistemaReportes_API.Controllers
 
             var reportes = await service.ListarPorCuentaAsync(idCuenta, estado);
 
-            return Ok(reportes.Select(reporte => new
-            {
-                reporte.Id,
-                reporte.Descripcion,
-                reporte.Estado,
-                reporte.Urgencia,
-                reporte.FechaCreacion,
-                Lugar = reporte.IdLugarNavigation.Nombre,
-                TipoProblema = reporte.IdTipoProblemaNavigation.Nombre
-            }));
+            return Ok(reportes.Select(reporte => reporte.ToResumenDTO(incluirDepartamento: false)));
         }
 
         [HttpGet("agregado-mensual")]
@@ -189,39 +171,7 @@ namespace SistemaReportes_API.Controllers
             if (reporte is null)
                 return NotFound(new[] { "No se encontró el reporte." });
 
-            return Ok(new
-            {
-                reporte.Id,
-                reporte.Descripcion,
-                reporte.Estado,
-                reporte.Urgencia,
-                reporte.FechaCreacion,
-                Departamento = reporte.IdCuentaNavigation.Identificador,
-                Lugar = reporte.IdLugarNavigation.Nombre,
-                TipoProblema = reporte.IdTipoProblemaNavigation.Nombre,
-                Comentarios = reporte.Comentario
-                    .OrderBy(c => c.FechaComentario)
-                    .ThenBy(c => c.Id)
-                    .Select(c => new
-                    {
-                        c.Id,
-                        c.Texto,
-                        c.FechaComentario,
-                        Autor = c.IdCuentaAutorNavigation.Identificador
-                    }),
-                Historial = reporte.Historialreporte
-                    .OrderBy(h => h.FechaEvento)
-                    .ThenBy(h => h.Id)
-                    .Select(h => new
-                    {
-                        h.Id,
-                        TipoEvento = ((TipoEvento)h.TipoEvento).ToString(),
-                        h.FechaEvento,
-                        h.ValorAnterior,
-                        h.ValorNuevo,
-                        Autor = h.IdCuentaAutorNavigation.Identificador
-                    })
-            });
+            return Ok(reporte.ToDetalleDTO());
         }
     }
 }

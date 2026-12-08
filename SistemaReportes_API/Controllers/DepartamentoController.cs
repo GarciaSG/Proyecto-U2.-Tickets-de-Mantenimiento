@@ -6,6 +6,7 @@ using SistemaReportes_API.Services;
 using SIstemaReportes_Core.Common.Enumms;
 using SIstemaReportes_Core.DTOs;
 using SIstemaReportes_Core.Validators;
+using SistemaReportes_API.Mappers;
 
 namespace SistemaReportes_API.Controllers
 {
@@ -80,12 +81,8 @@ namespace SistemaReportes_API.Controllers
         {
             var departamentos = await service.ListarAsync();
 
-            return Ok(departamentos.Select(cuenta => new
-            {
-                cuenta.Id,
-                cuenta.Identificador,
-                Activo = cuenta.Activo == 1
-            }));
+            return Ok(departamentos.Select(cuenta => cuenta.ToDTO()));
         }
     }
 }
+
