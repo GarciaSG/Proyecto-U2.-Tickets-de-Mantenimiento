@@ -9,17 +9,17 @@ namespace SistemaReportes_Client.ViewModels;
 
 public sealed class DepartmentsViewModel : BaseViewModel
 {
-    private readonly MaintenanceApiService _api;
+    private readonly MaintenanceApiService API;
     private DepartmentDto? _selectedDepartment;
-    private string _newName = string.Empty;
-    private string _newPassword = string.Empty;
-    private string _confirmNewPassword = string.Empty;
-    private string _resetPassword = string.Empty;
-    private string _confirmResetPassword = string.Empty;
+    private string newName = string.Empty;
+    private string newPassword = string.Empty;
+    private string confirmNewPassword = string.Empty;
+    private string resetPassword = string.Empty;
+    private string confirmResetPassword = string.Empty;
 
     public DepartmentsViewModel(MaintenanceApiService api)
     {
-        _api = api;
+        API = api;
         Departments = [];
         LoadCommand = new AsyncRelayCommand(LoadAsync, () => IsNotBusy, SetError);
         CreateCommand = new AsyncRelayCommand(CreateAsync, () => IsNotBusy, SetError);
@@ -41,11 +41,11 @@ public sealed class DepartmentsViewModel : BaseViewModel
             }
         }
     }
-    public string NewName { get => _newName; set => SetProperty(ref _newName, value); }
-    public string NewPassword { get => _newPassword; set => SetProperty(ref _newPassword, value); }
-    public string ConfirmNewPassword { get => _confirmNewPassword; set => SetProperty(ref _confirmNewPassword, value); }
-    public string ResetPassword { get => _resetPassword; set => SetProperty(ref _resetPassword, value); }
-    public string ConfirmResetPassword { get => _confirmResetPassword; set => SetProperty(ref _confirmResetPassword, value); }
+    public string NewName { get => newName; set => SetProperty(ref newName, value); }
+    public string NewPassword { get => newPassword; set => SetProperty(ref newPassword, value); }
+    public string ConfirmNewPassword { get => confirmNewPassword; set => SetProperty(ref confirmNewPassword, value); }
+    public string ResetPassword { get => resetPassword; set => SetProperty(ref resetPassword, value); }
+    public string ConfirmResetPassword { get => confirmResetPassword; set => SetProperty(ref confirmResetPassword, value); }
     public ICommand LoadCommand { get; }
     public ICommand CreateCommand { get; }
     public ICommand ToggleActiveCommand { get; }
@@ -57,7 +57,7 @@ public sealed class DepartmentsViewModel : BaseViewModel
         ClearMessages();
         try
         {
-            var result = await _api.GetDepartmentsAsync();
+            var result = await API.GetDepartmentsAsync();
             Departments.Clear();
             foreach (var item in result) Departments.Add(item);
         }
@@ -76,7 +76,7 @@ public sealed class DepartmentsViewModel : BaseViewModel
         IsBusy = true;
         try
         {
-            await _api.CreateDepartmentAsync(new CreateDepartamentoDTO
+            await API.CreateDepartmentAsync(new CreateDepartamentoDTO
             {
                 Identificador = NewName.Trim(), Password = NewPassword, ConfirmPassword = ConfirmNewPassword
             });
@@ -96,7 +96,7 @@ public sealed class DepartmentsViewModel : BaseViewModel
         try
         {
             var newState = !SelectedDepartment.Activo;
-            await _api.SetDepartmentActiveAsync(SelectedDepartment.Id, newState);
+            await API.SetDepartmentActiveAsync(SelectedDepartment.Id, newState);
             SuccessMessage = newState ? "Departamento activado." : "Departamento desactivado.";
             await LoadAsync();
         }
@@ -117,7 +117,7 @@ public sealed class DepartmentsViewModel : BaseViewModel
         IsBusy = true;
         try
         {
-            await _api.ResetDepartmentPasswordAsync(SelectedDepartment.Id, new RestablecerPasswordDTO
+            await API.ResetDepartmentPasswordAsync(SelectedDepartment.Id, new RestablecerPasswordDTO
             {
                 PasswordTemporal = ResetPassword, ConfirmPassword = ConfirmResetPassword
             });

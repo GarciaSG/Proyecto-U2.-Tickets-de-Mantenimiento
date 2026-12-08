@@ -10,21 +10,21 @@ namespace SistemaReportes_Client.ViewModels;
 
 public sealed class ReportDetailViewModel : BaseViewModel
 {
-    private readonly MaintenanceApiService _api;
-    private readonly SessionService _session;
-    private readonly ShellNavigationService _navigation;
-    private readonly IUserInteractionService _interaction;
-    private ReportDetailDto? _report;
-    private string _commentText = string.Empty;
-    private UrgencyOption? _selectedUrgency;
-    private int _reportId;
+    private readonly MaintenanceApiService api;
+    private readonly SessionService session;
+    private readonly ShellNavigationService navigation;
+    private readonly IUserInteractionService interaction;
+    private ReportDetailDto? report;
+    private string commentText = string.Empty;
+    private UrgencyOption? selectedUrgency;
+    private int reportId;
 
-    public ReportDetailViewModel(MaintenanceApiService api, SessionService session, ShellNavigationService navigation, IUserInteractionService interaction)
+    public ReportDetailViewModel(MaintenanceApiService API, SessionService Session, ShellNavigationService Navigation, IUserInteractionService Interaction)
     {
-        _api = api;
-        _session = session;
-        _navigation = navigation;
-        _interaction = interaction;
+        api = API;
+        session = Session;
+        navigation = Navigation;
+        interaction = Interaction;
         Urgencies = [
             new() { Value = Urgencia.Baja, Name = "Baja" },
             new() { Value = Urgencia.Media, Name = "Media" },
@@ -36,15 +36,15 @@ public sealed class ReportDetailViewModel : BaseViewModel
         CloseCommand = new AsyncRelayCommand(CloseAsync, () => IsNotBusy, SetError);
         ReopenCommand = new AsyncRelayCommand(ReopenAsync, () => IsNotBusy, SetError);
         ChangeUrgencyCommand = new AsyncRelayCommand(ChangeUrgencyAsync, () => IsNotBusy, SetError);
-        BackCommand = new RelayCommand(() => _navigation.Back?.Invoke());
+        BackCommand = new RelayCommand(() => navigation.Back?.Invoke());
     }
 
-    public ReportDetailDto? Report { get => _report; private set => SetProperty(ref _report, value); }
+    public ReportDetailDto? Report { get => report; private set => SetProperty(ref report, value); }
     public ObservableCollection<UrgencyOption> Urgencies { get; }
-    public string CommentText { get => _commentText; set => SetProperty(ref _commentText, value); }
-    public UrgencyOption? SelectedUrgency { get => _selectedUrgency; set => SetProperty(ref _selectedUrgency, value); }
-    public bool IsMaintenance => _session.CurrentAccount?.Role == nameof(TipoCuenta.Mantenimiento);
-    public bool IsDepartment => _session.CurrentAccount?.Role == nameof(TipoCuenta.Departamento);
+    public string CommentText { get => commentText; set => SetProperty(ref commentText, value); }
+    public UrgencyOption? SelectedUrgency { get => selectedUrgency; set => SetProperty(ref selectedUrgency, value); }
+    public bool IsMaintenance => session.CurrentAccount?.Role == nameof(TipoCuenta.Mantenimiento);
+    public bool IsDepartment => session.CurrentAccount?.Role == nameof(TipoCuenta.Departamento);
     public bool CanResolve => IsMaintenance && (Report?.Estado == (int)EstadoReporte.Pendiente || Report?.Estado == (int)EstadoReporte.Reabierto);
     public bool CanConfirmOrReopen => IsDepartment && Report?.Estado == (int)EstadoReporte.Resuelto;
     public bool CanComment => IsMaintenance || IsDepartment;
@@ -58,18 +58,18 @@ public sealed class ReportDetailViewModel : BaseViewModel
 
     public void Initialize(int reportId)
     {
-        _reportId = reportId;
+        this.reportId = reportId;
         _ = LoadAsync();
     }
 
     private async Task LoadAsync()
     {
-        if (_reportId <= 0) return;
+        if (reportId <= 0) return;
         IsBusy = true;
         ClearMessages();
         try
         {
-            var loadedReport = await _api.GetReportDetailAsync(_reportId);
+            var loadedReport = await api.GetReportDetailAsync(reportId);
             Report = loadedReport;
             SelectedUrgency = Urgencies.FirstOrDefault(x => (int)x.Value == loadedReport.Urgencia);
             OnPropertyChanged(nameof(CanResolve));
@@ -87,7 +87,7 @@ public sealed class ReportDetailViewModel : BaseViewModel
         IsBusy = true;
         try
         {
-            await _api.AddCommentAsync(_reportId, new CreateComentarioDTO { Texto = CommentText.Trim() });
+            await api.AddCommentAsync(reportId, new CreateComentarioDTO { Texto = CommentText.Trim() });
             CommentText = string.Empty;
             await LoadAsync();
             SuccessMessage = "Comentario agregado.";
@@ -100,31 +100,31 @@ public sealed class ReportDetailViewModel : BaseViewModel
     {
         IsBusy = true;
         ClearMessages();
-        try { await _api.ResolveReportAsync(_reportId); await LoadAsync(); SuccessMessage = "Reporte marcado como resuelto."; }
+        try { await api.ResolveReportAsync(reportId); await LoadAsync(); SuccessMessage = "Reporte marcado como resuelto."; }
         catch (Exception ex) { SetError(ex); }
         finally { IsBusy = false; }
     }
 
     private async Task CloseAsync()
     {
-        if (!_interaction.Confirm("Confirmar cierre", "¿Confirmas que el trabajo quedó terminado y deseas cerrar definitivamente este reporte?"))
+        if (!interaction.Confirm("Confirmar cierre", "¿Confirmas que el trabajo quedó terminado y deseas cerrar definitivamente este reporte?"))
             return;
 
         IsBusy = true;
         ClearMessages();
-        try { await _api.CloseReportAsync(_reportId); await LoadAsync(); SuccessMessage = "Cierre confirmado."; }
+        try { await api.CloseReportAsync(reportId); await LoadAsync(); SuccessMessage = "Cierre confirmado."; }
         catch (Exception ex) { SetError(ex); }
         finally { IsBusy = false; }
     }
 
     private async Task ReopenAsync()
     {
-        if (!_interaction.Confirm("Reabrir reporte", "¿El problema continúa y deseas reabrir este reporte?"))
+        if (!interaction.Confirm("Reabrir reporte", "¿El problema continúa y deseas reabrir este reporte?"))
             return;
 
         IsBusy = true;
         ClearMessages();
-        try { await _api.ReopenReportAsync(_reportId); await LoadAsync(); SuccessMessage = "Reporte reabierto."; }
+        try { await api.ReopenReportAsync(reportId); await LoadAsync(); SuccessMessage = "Reporte reabierto."; }
         catch (Exception ex) { SetError(ex); }
         finally { IsBusy = false; }
     }
@@ -134,7 +134,7 @@ public sealed class ReportDetailViewModel : BaseViewModel
         if (SelectedUrgency is null) { ErrorMessage = "Selecciona una urgencia."; return; }
         IsBusy = true;
         ClearMessages();
-        try { await _api.ChangeUrgencyAsync(_reportId, SelectedUrgency.Value); await LoadAsync(); SuccessMessage = "Urgencia actualizada."; }
+        try { await api.ChangeUrgencyAsync(reportId, SelectedUrgency.Value); await LoadAsync(); SuccessMessage = "Urgencia actualizada."; }
         catch (Exception ex) { SetError(ex); }
         finally { IsBusy = false; }
     }

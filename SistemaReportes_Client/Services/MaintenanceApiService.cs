@@ -12,86 +12,89 @@ namespace SistemaReportes_Client.Services;
 public sealed class MaintenanceApiService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
-    private readonly HttpClient _client;
+    private readonly HttpClient client;
 
-    public MaintenanceApiService(HttpClient client) => _client = client;
+    public MaintenanceApiService(HttpClient Client)
+    {
+        client = Client;
+    }
 
-    public Task<List<DepartmentDto>> GetDepartmentsAsync(CancellationToken ct = default)
+    public Task<List<DepartmentDto>> GetDepartmentsAsync(CancellationToken ct)
         => GetAsync<List<DepartmentDto>>("api/departamentos", ct);
 
-    public Task CreateDepartmentAsync(CreateDepartamentoDTO dto, CancellationToken ct = default)
+    public Task CreateDepartmentAsync(CreateDepartamentoDTO dto, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Post, "api/departamentos", dto, ct);
 
-    public Task ResetDepartmentPasswordAsync(int id, RestablecerPasswordDTO dto, CancellationToken ct = default)
+    public Task ResetDepartmentPasswordAsync(int id, RestablecerPasswordDTO dto, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/departamentos/{id}/password", dto, ct);
 
-    public Task SetDepartmentActiveAsync(int id, bool active, CancellationToken ct = default)
+    public Task SetDepartmentActiveAsync(int id, bool active, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/departamentos/{id}/activo/{active.ToString().ToLowerInvariant()}", null, ct);
 
-    public Task<List<CatalogItemDto>> GetProblemTypesAsync(CancellationToken ct = default)
+    public Task<List<CatalogItemDto>> GetProblemTypesAsync(CancellationToken ct)
         => GetAsync<List<CatalogItemDto>>("api/tipos-problema", ct);
 
-    public Task CreateProblemTypeAsync(CreateTipoProblemaDTO dto, CancellationToken ct = default)
+    public Task CreateProblemTypeAsync(CreateTipoProblemaDTO dto, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Post, "api/tipos-problema", dto, ct);
 
-    public Task UpdateProblemTypeAsync(int id, CreateTipoProblemaDTO dto, CancellationToken ct = default)
+    public Task UpdateProblemTypeAsync(int id, CreateTipoProblemaDTO dto, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/tipos-problema/{id}", dto, ct);
 
-    public Task SetProblemTypeActiveAsync(int id, bool active, CancellationToken ct = default)
+    public Task SetProblemTypeActiveAsync(int id, bool active, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/tipos-problema/{id}/activo/{active.ToString().ToLowerInvariant()}", null, ct);
 
-    public Task<List<CatalogItemDto>> GetPlacesAsync(CancellationToken ct = default)
+    public Task<List<CatalogItemDto>> GetPlacesAsync(CancellationToken ct)
         => GetAsync<List<CatalogItemDto>>("api/lugares", ct);
 
-    public Task CreatePlaceAsync(CreateLugarDTO dto, CancellationToken ct = default)
+    public Task CreatePlaceAsync(CreateLugarDTO dto, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Post, "api/lugares", dto, ct);
 
-    public Task UpdatePlaceAsync(int id, CreateLugarDTO dto, CancellationToken ct = default)
+    public Task UpdatePlaceAsync(int id, CreateLugarDTO dto, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/lugares/{id}", dto, ct);
 
-    public Task SetPlaceActiveAsync(int id, bool active, CancellationToken ct = default)
+    public Task SetPlaceActiveAsync(int id, bool active, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/lugares/{id}/activo/{active.ToString().ToLowerInvariant()}", null, ct);
 
-    public Task<CreatedReportDto> CreateReportAsync(CreateReporteDTO dto, CancellationToken ct = default)
+    public Task<CreatedReportDto> CreateReportAsync(CreateReporteDTO dto, CancellationToken ct)
         => SendAsync<CreatedReportDto>(HttpMethod.Post, "api/reportes", dto, ct);
 
-    public Task<List<ReportListItemDto>> GetMyReportsAsync(EstadoReporte? state, CancellationToken ct = default)
+    public Task<List<ReportListItemDto>> GetMyReportsAsync(EstadoReporte? state, CancellationToken ct)
     {
         var path = "api/reportes/mis-reportes";
         if (state.HasValue) path += $"?estado={(int)state.Value}";
         return GetAsync<List<ReportListItemDto>>(path, ct);
     }
 
-    public Task<List<ReportListItemDto>> GetPendingReportsAsync(CancellationToken ct = default)
+    public Task<List<ReportListItemDto>> GetPendingReportsAsync(CancellationToken ct)
         => GetAsync<List<ReportListItemDto>>("api/reportes/pendientes", ct);
 
-    public Task<List<ReportListItemDto>> GetAllReportsAsync(CancellationToken ct = default)
+    public Task<List<ReportListItemDto>> GetAllReportsAsync(CancellationToken ct)
         => GetAsync<List<ReportListItemDto>>("api/reportes/todos", ct);
 
-    public Task<ReportDetailDto> GetReportDetailAsync(int id, CancellationToken ct = default)
+    public Task<ReportDetailDto> GetReportDetailAsync(int id, CancellationToken ct)
         => GetAsync<ReportDetailDto>($"api/reportes/{id}", ct);
 
-    public Task ResolveReportAsync(int id, CancellationToken ct = default)
+    public Task ResolveReportAsync(int id, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/reportes/{id}/resolver", null, ct);
 
-    public Task ReopenReportAsync(int id, CancellationToken ct = default)
+    public Task ReopenReportAsync(int id, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/reportes/{id}/reabrir", null, ct);
 
-    public Task CloseReportAsync(int id, CancellationToken ct = default)
+    public Task CloseReportAsync(int id, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/reportes/{id}/cerrar", null, ct);
 
-    public Task ChangeUrgencyAsync(int id, Urgencia urgency, CancellationToken ct = default)
+    public Task ChangeUrgencyAsync(int id, Urgencia urgency, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Put, $"api/reportes/{id}/urgencia/{(int)urgency}", null, ct);
 
-    public Task AddCommentAsync(int id, CreateComentarioDTO dto, CancellationToken ct = default)
+    public Task AddCommentAsync(int id, CreateComentarioDTO dto, CancellationToken ct)
         => SendNoContentAsync(HttpMethod.Post, $"api/reportes/{id}/comentarios", dto, ct);
 
-    public Task<List<MonthlySummaryItemDto>> GetMonthlySummaryAsync(int year, int month, CancellationToken ct = default)
+    public Task<List<MonthlySummaryItemDto>> GetMonthlySummaryAsync(int year, int month, CancellationToken ct)
         => GetAsync<List<MonthlySummaryItemDto>>($"api/reportes/agregado-mensual?anio={year}&mes={month}", ct);
 
     private async Task<T> GetAsync<T>(string path, CancellationToken ct)
     {
-        using var response = await _client.GetAsync(path, ct);
+        using var response = await client.GetAsync(path, ct);
         await EnsureSuccessAsync(response, ct);
         var result = await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct);
         return result ?? throw new ApiException(response.StatusCode, ["La API devolvió una respuesta vacía o inválida."]);
@@ -101,7 +104,7 @@ public sealed class MaintenanceApiService
     {
         using var request = new HttpRequestMessage(method, path);
         if (body is not null) request.Content = JsonContent.Create(body);
-        using var response = await _client.SendAsync(request, ct);
+        using var response = await client.SendAsync(request, ct);
         await EnsureSuccessAsync(response, ct);
         var result = await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct);
         return result ?? throw new ApiException(response.StatusCode, ["La API devolvió una respuesta vacía o inválida."]);
@@ -111,7 +114,7 @@ public sealed class MaintenanceApiService
     {
         using var request = new HttpRequestMessage(method, path);
         if (body is not null) request.Content = JsonContent.Create(body);
-        using var response = await _client.SendAsync(request, ct);
+        using var response = await client.SendAsync(request, ct);
         await EnsureSuccessAsync(response, ct);
     }
 

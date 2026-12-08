@@ -16,19 +16,19 @@ public sealed class UrgencyOption
 
 public sealed class NewReportViewModel : BaseViewModel
 {
-    private readonly MaintenanceApiService _api;
-    private readonly ShellNavigationService _navigation;
-    private readonly SessionService _session;
-    private string _description = string.Empty;
-    private CatalogItemDto? _selectedProblemType;
-    private CatalogItemDto? _selectedPlace;
-    private UrgencyOption? _selectedUrgency;
+    private readonly MaintenanceApiService api;
+    private readonly ShellNavigationService navigation;
+    private readonly SessionService session;
+    private string description = string.Empty;
+    private CatalogItemDto? selectedProblemType;
+    private CatalogItemDto? selectedPlace;
+    private UrgencyOption? selectedUrgency;
 
-    public NewReportViewModel(MaintenanceApiService api, ShellNavigationService navigation, SessionService session)
+    public NewReportViewModel(MaintenanceApiService API, ShellNavigationService Navigation, SessionService Session)
     {
-        _api = api;
-        _navigation = navigation;
-        _session = session;
+        api = API;
+        navigation = Navigation;
+        session = Session;
         ProblemTypes = [];
         Places = [];
         Urgencies = [
@@ -43,12 +43,12 @@ public sealed class NewReportViewModel : BaseViewModel
 
     public ObservableCollection<CatalogItemDto> ProblemTypes { get; }
     public ObservableCollection<CatalogItemDto> Places { get; }
-    public string DepartmentName => _session.CurrentAccount?.Name ?? string.Empty;
+    public string DepartmentName => session.CurrentAccount?.Name ?? string.Empty;
     public ObservableCollection<UrgencyOption> Urgencies { get; }
-    public string Description { get => _description; set => SetProperty(ref _description, value); }
-    public CatalogItemDto? SelectedProblemType { get => _selectedProblemType; set => SetProperty(ref _selectedProblemType, value); }
-    public CatalogItemDto? SelectedPlace { get => _selectedPlace; set => SetProperty(ref _selectedPlace, value); }
-    public UrgencyOption? SelectedUrgency { get => _selectedUrgency; set => SetProperty(ref _selectedUrgency, value); }
+    public string Description { get => description; set => SetProperty(ref description, value); }
+    public CatalogItemDto? SelectedProblemType { get => selectedProblemType; set => SetProperty(ref selectedProblemType, value); }
+    public CatalogItemDto? SelectedPlace { get => selectedPlace; set => SetProperty(ref selectedPlace, value); }
+    public UrgencyOption? SelectedUrgency { get => selectedUrgency; set => SetProperty(ref selectedUrgency, value); }
     public ICommand SaveCommand { get; }
 
     private async Task LoadCatalogsAsync()
@@ -56,8 +56,8 @@ public sealed class NewReportViewModel : BaseViewModel
         IsBusy = true;
         try
         {
-            var typesTask = _api.GetProblemTypesAsync();
-            var placesTask = _api.GetPlacesAsync();
+            var typesTask = api.GetProblemTypesAsync();
+            var placesTask = api.GetPlacesAsync();
             await Task.WhenAll(typesTask, placesTask);
             ProblemTypes.Clear();
             foreach (var item in typesTask.Result.Where(x => x.Activo)) ProblemTypes.Add(item);
@@ -85,7 +85,7 @@ public sealed class NewReportViewModel : BaseViewModel
         IsBusy = true;
         try
         {
-            var created = await _api.CreateReportAsync(new CreateReporteDTO
+            var created = await api.CreateReportAsync(new CreateReporteDTO
             {
                 Descripcion = Description.Trim(),
                 IdTipoProblema = SelectedProblemType.Id,
@@ -97,7 +97,7 @@ public sealed class NewReportViewModel : BaseViewModel
             SelectedProblemType = null;
             SelectedPlace = null;
             SelectedUrgency = Urgencies[1];
-            _navigation.GoToMyReports?.Invoke();
+            navigation.GoToMyReports?.Invoke();
         }
         catch (Exception ex) { SetError(ex); }
         finally { IsBusy = false; }

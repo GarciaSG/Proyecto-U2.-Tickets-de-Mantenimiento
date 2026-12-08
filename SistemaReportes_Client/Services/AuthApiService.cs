@@ -11,17 +11,17 @@ namespace SistemaReportes_Client.Services;
 public sealed class AuthApiService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
-    private readonly IHttpClientFactory _factory;
-    private readonly SessionService _session;
-    private readonly SemaphoreSlim _refreshLock = new(1, 1);
+    private readonly IHttpClientFactory factory;
+    private readonly SessionService session;
+    private readonly SemaphoreSlim refreshLock = new(1, 1);
 
-    public AuthApiService(IHttpClientFactory factory, SessionService session)
+    public AuthApiService(IHttpClientFactory Factory, SessionService Session)
     {
-        _factory = factory;
-        _session = session;
+        factory = Factory;
+        session = Session;
     }
 
-    private HttpClient PublicClient => _factory.CreateClient("PublicApi");
+    private HttpClient PublicClient => factory.CreateClient("PublicApi");
 
     public async Task<LoginResponseDTO> LoginAsync(LoginDTO dto, CancellationToken cancellationToken = default)
     {
@@ -42,13 +42,13 @@ public sealed class AuthApiService
 
     public async Task<bool> TryRestoreSessionAsync(CancellationToken cancellationToken = default)
     {
-        var persistedRefreshToken = _session.LoadPersistedRefreshToken();
+        var persistedRefreshToken = session.LoadPersistedRefreshToken();
         if (string.IsNullOrWhiteSpace(persistedRefreshToken)) return false;
 
         try
         {
             var success = await RefreshCoreAsync(persistedRefreshToken, cancellationToken);
-            if (!success) _session.ClearSession();
+            if (!success) session.ClearSession();
             return success;
         }
         catch (HttpRequestException)
@@ -63,19 +63,19 @@ public sealed class AuthApiService
 
     public async Task<bool> TryRefreshAfterUnauthorizedAsync(string accessTokenUsed, CancellationToken cancellationToken)
     {
-        await _refreshLock.WaitAsync(cancellationToken);
+        await refreshLock.WaitAsync(cancellationToken);
         try
         {
-            if (!string.IsNullOrWhiteSpace(_session.AccessToken) &&
-                !string.Equals(_session.AccessToken, accessTokenUsed, StringComparison.Ordinal))
+            if (!string.IsNullOrWhiteSpace(session.AccessToken) &&
+                !string.Equals(session.AccessToken, accessTokenUsed, StringComparison.Ordinal))
                 return true;
 
-            if (string.IsNullOrWhiteSpace(_session.RefreshToken)) return false;
-            return await RefreshCoreAsync(_session.RefreshToken, cancellationToken);
+            if (string.IsNullOrWhiteSpace(session.RefreshToken)) return false;
+            return await RefreshCoreAsync(session.RefreshToken, cancellationToken);
         }
         finally
         {
-            _refreshLock.Release();
+            refreshLock.Release();
         }
     }
 
@@ -94,7 +94,7 @@ public sealed class AuthApiService
         if (result is null || string.IsNullOrWhiteSpace(result.Jwt) || string.IsNullOrWhiteSpace(result.RefreshToken))
             return false;
 
-        _session.SetTokens(result);
+        session.SetTokens(result);
         return true;
     }
 

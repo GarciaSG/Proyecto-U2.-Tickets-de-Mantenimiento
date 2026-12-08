@@ -15,15 +15,15 @@ public sealed class ReportStateFilter
 
 public sealed class MyReportsViewModel : BaseViewModel
 {
-    private readonly MaintenanceApiService _api;
-    private readonly ShellNavigationService _navigation;
-    private ReportStateFilter? _selectedFilter;
-    private ReportListItemDto? _selectedReport;
+    private readonly MaintenanceApiService api;
+    private readonly ShellNavigationService navigation;
+    private ReportStateFilter? selectedFilter;
+    private ReportListItemDto? selectedReport;
 
-    public MyReportsViewModel(MaintenanceApiService api, ShellNavigationService navigation)
+    public MyReportsViewModel(MaintenanceApiService API, ShellNavigationService Navigation)
     {
-        _api = api;
-        _navigation = navigation;
+        api = API;
+        navigation = Navigation;
         Reports = [];
         Filters = [
             new() { Name = "Todos los estados", Value = null },
@@ -32,7 +32,7 @@ public sealed class MyReportsViewModel : BaseViewModel
             new() { Name = "Cerrado", Value = EstadoReporte.Cerrado },
             new() { Name = "Reabierto", Value = EstadoReporte.Reabierto }
         ];
-        _selectedFilter = Filters[0];
+        selectedFilter = Filters[0];
         LoadCommand = new AsyncRelayCommand(LoadAsync, () => IsNotBusy, SetError);
         OpenDetailCommand = new RelayCommand(OpenDetail, () => SelectedReport is not null);
         _ = LoadAsync();
@@ -42,18 +42,18 @@ public sealed class MyReportsViewModel : BaseViewModel
     public ObservableCollection<ReportStateFilter> Filters { get; }
     public ReportStateFilter? SelectedFilter
     {
-        get => _selectedFilter;
+        get => selectedFilter;
         set
         {
-            if (SetProperty(ref _selectedFilter, value)) _ = LoadAsync();
+            if (SetProperty(ref selectedFilter, value)) _ = LoadAsync();
         }
     }
     public ReportListItemDto? SelectedReport
     {
-        get => _selectedReport;
+        get => selectedReport;
         set
         {
-            if (SetProperty(ref _selectedReport, value) && OpenDetailCommand is RelayCommand command)
+            if (SetProperty(ref selectedReport, value) && OpenDetailCommand is RelayCommand command)
                 command.RaiseCanExecuteChanged();
         }
     }
@@ -66,7 +66,7 @@ public sealed class MyReportsViewModel : BaseViewModel
         ClearMessages();
         try
         {
-            var items = await _api.GetMyReportsAsync(SelectedFilter?.Value);
+            var items = await api.GetMyReportsAsync(SelectedFilter?.Value);
             Reports.Clear();
             foreach (var item in items) Reports.Add(item);
         }
@@ -76,6 +76,6 @@ public sealed class MyReportsViewModel : BaseViewModel
 
     private void OpenDetail()
     {
-        if (SelectedReport is not null) _navigation.OpenReport?.Invoke(SelectedReport.Id);
+        if (SelectedReport is not null) navigation.OpenReport?.Invoke(SelectedReport.Id);
     }
 }
