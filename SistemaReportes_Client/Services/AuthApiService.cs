@@ -13,7 +13,7 @@ public sealed class AuthApiService
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     private readonly IHttpClientFactory factory;
     private readonly SessionService session;
-    private readonly SemaphoreSlim _refreshLock = new(1, 1);
+    private readonly SemaphoreSlim refreshLock = new(1, 1);
 
     public AuthApiService(IHttpClientFactory Factory, SessionService Session)
     {
@@ -63,7 +63,7 @@ public sealed class AuthApiService
 
     public async Task<bool> TryRefreshAfterUnauthorizedAsync(string accessTokenUsed, CancellationToken cancellationToken)
     {
-        await _refreshLock.WaitAsync(cancellationToken);
+        await refreshLock.WaitAsync(cancellationToken);
         try
         {
             if (!string.IsNullOrWhiteSpace(session.AccessToken) &&
@@ -75,7 +75,7 @@ public sealed class AuthApiService
         }
         finally
         {
-            _refreshLock.Release();
+            refreshLock.Release();
         }
     }
 
